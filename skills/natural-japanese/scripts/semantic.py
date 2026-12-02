@@ -161,7 +161,7 @@ def load_model(model_name: str):
     from sentence_transformers import SentenceTransformer
 
     device = "mps" if torch.backends.mps.is_available() else ("cuda" if torch.cuda.is_available() else "cpu")
-    model = SentenceTransformer(model_name, device=device, trust_remote_code=True)
+    model = SentenceTransformer(model_name, device=device)
     _model_cache[model_name] = model
     return model
 
@@ -341,6 +341,8 @@ def main() -> int:
     )
     parser.add_argument("--model", default=DEFAULT_MODEL, help=f"埋め込みモデル名（既定: {DEFAULT_MODEL}）")
     args = parser.parse_args()
+    if args.model != DEFAULT_MODEL:
+        parser.error(f"既定以外のモデルは指定できません（既定: {DEFAULT_MODEL}）")
 
     text, err = read_source_file(args.file)
     if err is not None:
